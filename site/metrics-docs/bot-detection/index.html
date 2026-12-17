@@ -976,28 +976,37 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-applies-to-whom" class="md-nav__link">
+    <span class="md-ellipsis">
+      What applies to whom
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       How it works
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="How it works">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#a-firewall-before-everything-else" class="md-nav__link">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filtering-before-the-access-logs" class="md-nav__link">
     <span class="md-ellipsis">
-      A firewall before everything else
+      Filtering before the access logs
     </span>
   </a>
   
-</li>
+    <nav class="md-nav" aria-label="Filtering before the access logs">
+      <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#google-cloud-armor" class="md-nav__link">
+  <a href="#example-paradigm-hosted-websites" class="md-nav__link">
     <span class="md-ellipsis">
-      Google Cloud Armor
+      Example: Paradigm-hosted websites
     </span>
   </a>
   
@@ -1114,35 +1123,74 @@
 <h1 id="bot-detection-reports">Bot Detection &amp; Reports</h1>
 <h2 id="why-we-filter-bots">Why we filter bots</h2>
 <p>Usage metrics should show how many <strong>people</strong> read or download a publication. A large share of web traffic comes from automated programs: search engine crawlers, AI agents, link checkers and scrapers. If we counted them, the numbers would be inflated and misleading.</p>
-<p>The Metrics service checks every visit it collects from access logs and removes the visits that come from bots before any metric is counted.</p>
+<p>The Metrics service checks every visit it collects from access logs, from every source, and removes the visits that come from bots before any metric is counted. This bot list (regex) filtering is the only bot filtering that is part of OPERAS Metrics.</p>
+<h2 id="what-applies-to-whom">What applies to whom</h2>
+<div class="admonition important">
+<p class="admonition-title">Bot list filtering applies to all access logs. Anything before the logs depends on who hosts the website.</p>
+<ul>
+<li><strong>Bot list (regex) filtering is part of OPERAS Metrics.</strong> It runs on all access logs from all sources, whoever runs the website and wherever it is hosted.</li>
+<li><strong>Filtering before the logs is not part of OPERAS Metrics.</strong> Anyone who installs the Access Logs driver runs their own website and decides for themselves whether to put a firewall or a security service (WAF) in front of it. Paradigm does this for the websites it hosts, as described <a href="#example-paradigm-hosted-websites">below</a>. Those protections are Paradigm's own infrastructure and do not apply to OPERAS or to any other website.</li>
+</ul>
+</div>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Provided by</th>
+<th>Applies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bot list (regex) filtering of access logs</td>
+<td>OPERAS Metrics</td>
+<td>All access logs from all sources</td>
+</tr>
+<tr>
+<td>Network firewall (blocked networks)</td>
+<td>Paradigm</td>
+<td>Paradigm-hosted websites only</td>
+</tr>
+<tr>
+<td>Google Cloud Armor</td>
+<td>Paradigm</td>
+<td>Paradigm-hosted websites only</td>
+</tr>
+</tbody>
+</table>
 <h2 id="how-it-works">How it works</h2>
 <ol>
 <li><strong>Keeping a list of known bots.</strong> We maintain a list of bot "signatures". It combines our own list with public, community-maintained lists, including the <a href="https://github.com/atmire/COUNTER-Robots">COUNTER Robots list</a>, <a href="https://github.com/monperrus/crawler-user-agents">crawler-user-agents</a> and the <a href="https://github.com/matomo-org/device-detector">Matomo bot list</a>. The list is cleaned and merged so each bot is recognised once.</li>
-<li><strong>Checking each visit.</strong> Every visit to a website includes a short description of the program used to make it, called the <em>user agent</em> (for example, "Chrome on Windows" or "Googlebot"). Each day, when the access logs are collected, the user agent of every visit is compared with the bot list.</li>
+<li><strong>Checking each visit.</strong> Every visit to a website includes a short description of the program used to make it, called the <em>user agent</em> (for example, "Chrome on Windows" or "Googlebot"). Each day, when the access logs are collected, the user agent of every visit is compared with the bot list. This happens for <strong>all access logs from all sources</strong>.</li>
 <li><strong>Counting only people.</strong> Visits that match a known bot are rejected and never become metrics. All other visits are counted as normal.</li>
 <li><strong>Sending a daily report.</strong> Once all access logs for a day have been processed, the system emails a summary to the metrics team. It lists the most common visitors that were rejected as bots and those that were accepted as people.</li>
 <li><strong>Reviewing and improving.</strong> The team reads the report to spot new bots that slipped through, or real visitors that were blocked by mistake, and updates the bot list.</li>
 </ol>
-<h3 id="a-firewall-before-everything-else">A firewall before everything else</h3>
-<p>There is an extra layer of protection that acts <strong>before</strong> all of the steps above. Our websites run on Google Cloud, and a firewall stops a large part of the unwanted traffic before it reaches the website.</p>
+<h2 id="filtering-before-the-access-logs">Filtering before the access logs</h2>
+<p>OPERAS Metrics can only filter the visits that appear in the access logs it collects. Whoever hosts a website can also stop bots <strong>before</strong> they reach the website, so those visits never appear in the logs at all. This is entirely up to the website host: it is not provided or configured by OPERAS Metrics, and different hosts do it differently or not at all. A website running on Google Cloud, for example, only has Google Cloud Armor if its owner has set up and pays for it.</p>
+<h3 id="example-paradigm-hosted-websites">Example: Paradigm-hosted websites</h3>
+<div class="admonition warning">
+<p class="admonition-title">Paradigm-hosted websites only</p>
+<p>The firewall and Google Cloud Armor described here are part of Paradigm's own hosting infrastructure. They only protect websites hosted by Paradigm. They do not apply to OPERAS, or to anyone else running the Access Logs driver, even if their website is also on Google Cloud. Logs from those websites are filtered by the bot list only, unless their own host adds similar protection.</p>
+</div>
+<p>Paradigm runs the websites it hosts on Google Cloud and puts two layers of protection in front of them.</p>
+<p><strong>1. A network firewall.</strong> This stops a large part of the unwanted traffic before it reaches a Paradigm website.</p>
 <ul>
 <li><strong>It blocks whole networks, not individual visitors.</strong> Every device on the internet has an address (an <em>IP address</em>). Addresses are grouped into networks, and each network belongs to one organisation, such as an internet provider, a university or a hosting company. Each network has its own number, called an <em>ASN</em>.</li>
 <li><strong>The blocked networks are data centres and cloud hosting companies.</strong> These are the places where automated programs run in large numbers, and real readers rarely browse from them. The firewall keeps one rule per blocked network.</li>
 <li><strong>Blocked traffic is turned away entirely.</strong> It never reaches the website and never appears in the access logs, so it can never be counted as a metric.</li>
-<li><strong>Trusted services are let through.</strong> A few partner services that need to contact our websites are explicitly allowed, even when they come from a hosting network.</li>
-<li><strong>The rules are kept up to date.</strong> When monitoring shows an unusual spike in traffic, the source is checked and, if it is automated, its network is added to the firewall.</li>
+<li><strong>Trusted services are let through.</strong> A few partner services that need to contact Paradigm websites are explicitly allowed, even when they come from a hosting network.</li>
+<li><strong>The rules are kept up to date.</strong> When Paradigm's monitoring shows an unusual spike in traffic, the source is checked and, if it is automated, its network is added to the firewall.</li>
 </ul>
-<h3 id="google-cloud-armor">Google Cloud Armor</h3>
-<p>Traffic that gets past the firewall then goes through <a href="https://cloud.google.com/security/products/armor">Google Cloud Armor</a>, Google's security service that sits in front of our websites. It is a second layer of bot filtering, still applied <strong>before</strong> a visit reaches the website or the access logs. Cloud Armor looks at the behaviour of each request, not just where it comes from, and turns away traffic that looks automated, for example a visitor sending far more requests than a person could.</p>
-<p>The layers work together. The firewall stops large volumes of traffic from networks known to host bots. Cloud Armor catches automated traffic coming from other networks. The bot list then catches the bots that get through, for example search engines and AI agents, which come from ordinary networks but identify themselves in their user agent.</p>
+<p><strong>2. Google Cloud Armor.</strong> Traffic that gets past the firewall then goes through <a href="https://cloud.google.com/security/products/armor">Google Cloud Armor</a>, a paid Google security service that Paradigm has set up in front of its websites. Cloud Armor looks at the behaviour of each request, not just where it comes from, and turns away traffic that looks automated, for example a visitor sending far more requests than a person could. Like the firewall, it acts before a visit reaches the website or the access logs.</p>
+<p>On Paradigm-hosted websites the layers work together. The firewall stops large volumes of traffic from networks known to host bots. Cloud Armor catches automated traffic coming from other networks. The OPERAS Metrics bot list then catches the bots that get through, for example search engines and AI agents, which come from ordinary networks but identify themselves in their user agent.</p>
 <h2 id="flow-chart">Flow chart</h2>
+<p>The first step depends on the website host and is not part of OPERAS Metrics. Paradigm's firewall and Cloud Armor are one example. Once a visit is in the access logs, every log from every source follows the same bot list check.</p>
 <pre class="mermaid"><code>flowchart TD
-    V[Someone or something&lt;br/&gt;visits, reads or downloads&lt;br/&gt;a publication] --&gt; FW{Does it come from a&lt;br/&gt;blocked network?}
-    FW -- Yes --&gt; X[Blocked by the firewall&lt;br/&gt;never reaches the site]
-    FW -- No --&gt; CA{Does Google Cloud Armor&lt;br/&gt;flag it as automated?}
-    CA -- Yes --&gt; Y[Blocked by Cloud Armor&lt;br/&gt;never reaches the site]
-    CA -- No --&gt; A
-    A[Visits to publications&lt;br/&gt;are recorded in access logs] --&gt; B[Each day, the Metrics service&lt;br/&gt;collects the access logs]
+    V[Someone or something&lt;br/&gt;visits, reads or downloads&lt;br/&gt;a publication] --&gt; H{Optional, set up by the&lt;br/&gt;website host, not OPERAS Metrics:&lt;br/&gt;is it blocked before the site?&lt;br/&gt;e.g. Paradigm's firewall&lt;br/&gt;and Cloud Armor}
+    H -- Yes --&gt; X[Blocked by the host&lt;br/&gt;never reaches the site&lt;br/&gt;or the access logs]
+    H -- No, or no such protection --&gt; A
+    A[Visits to publications&lt;br/&gt;are recorded in access logs] --&gt; B[Each day, the Metrics service&lt;br/&gt;collects the access logs&lt;br/&gt;from all sources]
     L[(List of known bots&lt;br/&gt;our own list + public lists)] --&gt; C
     B --&gt; C{Does the visit come&lt;br/&gt;from a known bot?}
     C -- Yes --&gt; D[Visit rejected&lt;br/&gt;not counted]
@@ -1204,6 +1252,7 @@
 <h2 id="good-to-know">Good to know</h2>
 <ul>
 <li><strong>One report per day.</strong> Each day's report is sent once. If delivery fails, it is not sent again automatically, so nobody receives duplicates.</li>
+<li><strong>Only the bot list is part of OPERAS Metrics.</strong> It covers all access logs from all sources. The firewall and Cloud Armor are Paradigm's own hosting infrastructure and only protect Paradigm-hosted websites.</li>
 <li><strong>Not 100% accurate.</strong> New bots and AI agents appear all the time, and some disguise themselves as normal browsers. That is why the daily review matters: it keeps the bot list up to date.</li>
 </ul>
 
