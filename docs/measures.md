@@ -50,5 +50,6 @@
 | [Reference Global Historical Reads](rg/historical-reads/v1.md) | https://metrics.operas-eu.org     | rg/historical-reads/v1     | Reference Global                     | reads  | 1       |
 | [Reference Global Historical Downloads](rg/historical-downloads/v1.md) | https://metrics.operas-eu.org     | rg/historical-downloads/v1     | Reference Global                     | downloads  | 1       |
 | [Crossref citations](crossref/citations/v1.md) | https://metrics.operas-eu.org     | crossref/citations/v1     | Crossref                     | citations  | 1       |
+| [OpenAlex citations](open-alex/citations/v1.md) | https://metrics.operas-eu.org     | open-alex/citations/v1     | OpenAlex                     | citations  | 1       |
 | [Historic](historical/downloads/v1.md) | https://metrics.operas-eu.org     | historical/downloads/v1     | Historic                     | downloads  | 1       |
 | [Twitter](twitter/tweets/v1.md)   | https://metrics.operas-eu.org        | twitter/tweets/v1   | Twitter                       | tweets      | 1       |
